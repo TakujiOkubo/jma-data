@@ -100,6 +100,25 @@ PAGES = {
         SPEAKER='浅田委員', N_QUESTIONS=7, N_SECTIONS=2, MIN_PARAS=40, MIN_TS=8,
         # reporters named in the annotated source; none may reach the page
         NAMES=('田中', '木原', '長原', '牧野', '木下', '伊沢', '上田', '新聞', '通信')),
+    'ueda-2026-11-30': dict(
+        SRC=(r'G:\My Drive\JMA drive\Research2026\reports\2026-11\2026-11-30-ueda-presser-transcript'
+             r'\drafts\2026-11-30-ueda-presser-transcript-ja-v01-claude.md'),
+        SLUG='2026-11-30-boj-ueda-presser-transcript',
+        VIDEO_ID='TgW_D0W4-6Q',
+        VIDEO_OWNER='日テレNEWS',
+        POST_URL=None,   # the December report will link to this page; add its URL once it is out
+        DATE_EN='30 November 2026',
+        TITLE_JA='植田総裁 記者会見（2026年11月30日、名古屋）',
+        TITLE_EN="Governor Ueda's press conference in Nagoya, 30 November 2026: Japanese transcript",
+        NOTICE_EN=("This is an unofficial transcript prepared by Yen Macro Research. Once the Bank of Japan "
+                   "publishes its official transcript, please refer to that instead."),
+        NOTICE_JA=("本稿はYen Macro Researchによる非公式の文字起こしです。日本銀行が公式の記者会見要旨を"
+                   "公表した後は、そちらをご参照ください。"),
+        # no opening statement (two sections); time stamps are times in NTV's live-stream video
+        SPEAKER='植田総裁', N_QUESTIONS=11, N_SECTIONS=2, MIN_PARAS=40, MIN_TS=25,
+        # reporters and outlets named in the annotated source; none may reach the page
+        NAMES=('赤間', '木原', '竹内', '岡本', '藤岡', '伊藤', '佐藤', '佐々木', '薄井', '和田', '大山',
+               '小山', '尾山', '中部経済', '中日', '新聞', '通信')),
 }
 _args = sys.argv[1:]
 assert '--page' in _args and _args.index('--page') + 1 < len(_args), f'--page one of {sorted(PAGES)}'
