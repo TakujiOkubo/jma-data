@@ -115,6 +115,7 @@ PAGES = {
         NOTICE_JA=("本稿はYen Macro Researchによる非公式の文字起こしです。日本銀行が公式の記者会見要旨を"
                    "公表した後は、そちらをご参照ください。"),
         # no opening statement (two sections); time stamps are times in NTV's live-stream video
+        NO_TS=True, NO_OWNER=True,   # 2026-11-30 (Takuji): no time stamps, no "(日テレNEWS, YouTube)"
         SPEAKER='植田総裁', N_QUESTIONS=11, N_SECTIONS=2, MIN_PARAS=40, MIN_TS=25,
         # reporters and outlets named in the annotated source; none may reach the page
         NAMES=('赤間', '木原', '竹内', '岡本', '藤岡', '伊藤', '佐藤', '佐々木', '薄井', '和田', '大山',
@@ -125,6 +126,11 @@ assert '--page' in _args and _args.index('--page') + 1 < len(_args), f'--page on
 PAGE = _args[_args.index('--page') + 1]
 assert PAGE in PAGES, f'--page one of {sorted(PAGES)}'
 EN_ONLY = False   # default: the 2026-09 layout (Japanese headline, EN + JA notice)
+# 2026-11-30 (Takuji): per-page options for the Ueda Nagoya page. NO_TS drops every time
+# stamp (and its video link) from the page; NO_OWNER drops "(broadcaster, YouTube)" after
+# the video link. The draft keeps its time stamps either way.
+NO_TS = False
+NO_OWNER = False
 globals().update(PAGES[PAGE])
 # 2026-11-12 (Takuji): the page is for an English audience, so everything above the
 # transcript is English only, says the transcript is in Japanese, and names neither
@@ -141,6 +147,8 @@ CLS = {SPEAKER: 'a', '質問': 'q', '司会': 'mod', '幹事社': 'mod'}
 
 
 def ts_link(m):
+    if NO_TS:
+        return ''
     h, mi, s = int(m.group(1)), int(m.group(2)), int(m.group(3))
     sec = h * 3600 + mi * 60 + s
     return (f'<a class="ts" href="https://www.youtube.com/watch?v={VIDEO_ID}&amp;t={sec}s">'
@@ -262,6 +270,9 @@ def main():
     check = '--check' in sys.argv
     md = open(SRC, encoding='utf-8').read()
     body_html, paras, counts = render(md)
+    if NO_TS:   # the emptied time-stamp slots leave a stray space before the colon / line break
+        body_html = (body_html.replace('</strong> ：', '</strong>：').replace('</span> <br>', '</span><br>')
+                     .replace(' </h2>', '</h2>'))
 
     canada = open(PERK_FROM, encoding='utf-8').read()
     perks = re.findall(r'<div class="perkbox">.*?</div>', canada, re.S)
@@ -288,6 +299,9 @@ def main():
         head_html = (f'  <h1>{html.escape(TITLE_JA)}</h1>\n'
                      f'  <p class="en" lang="en">{html.escape(TITLE_EN)}</p>')
         meta = f'{article}{watch} ({VIDEO_OWNER}, YouTube). Each time stamp links to that point in the video.'
+        if NO_OWNER and NO_TS:
+            meta = f'{article}{watch}.'
+        assert not (NO_OWNER ^ NO_TS), 'NO_OWNER and NO_TS are only implemented together'
 
     page = f"""<!DOCTYPE html>
 <html lang="ja">
@@ -365,8 +379,13 @@ def main():
          f'body text {len(text)} chars vs {src_chars} paragraph chars (difference = speaker labels, headings, timestamps)')
     n_ts_src = len(TS.findall(md))
     n_links = page.count('class="ts"')
-    gate('every timestamp became a video link', n_links == n_ts_src and n_ts_src > MIN_TS,
-         f'{n_links} links / {n_ts_src} timestamps')
+    if NO_TS:
+        gate('no time stamps on the page', n_links == 0 and not TS.search(page)
+             and not re.search(r'\d:\d\d:\d\d', page) and 'time stamp' not in page, f'{n_links} links')
+        gate('no broadcaster or YouTube named', VIDEO_OWNER not in page and 'YouTube)' not in page, '')
+    else:
+        gate('every timestamp became a video link', n_links == n_ts_src and n_ts_src > MIN_TS,
+             f'{n_links} links / {n_ts_src} timestamps')
     if EN_ONLY:
         gate('no subscription card or subscribe button',
              'perkbox' not in page.split('</style>', 1)[1] and 'Paid subscribers get' not in page
