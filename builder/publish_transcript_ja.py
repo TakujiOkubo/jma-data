@@ -108,7 +108,7 @@ PAGES = {
         VIDEO_OWNER='日テレNEWS',
         POST_URL=None,   # the December report will link to this page; add its URL once it is out
         DATE_EN='30 November 2026',
-        TITLE_JA='植田総裁 記者会見（2026年11月30日、名古屋）',
+        TITLE_JA='植田総裁 記者会見（2026年11月30日）',   # 名古屋 dropped at Takuji's request, 2026-11-30
         TITLE_EN="Governor Ueda's press conference in Nagoya, 30 November 2026: Japanese transcript",
         NOTICE_EN=("This is an unofficial transcript prepared by Yen Macro Research. Once the Bank of Japan "
                    "publishes its official transcript, please refer to that instead."),
